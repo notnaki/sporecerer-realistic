@@ -8,12 +8,20 @@
   <meta name="theme-color" content="#0b0d0c">
   <link rel="icon" href="./icon-w95bzkdy.svg">
   
-<link rel="stylesheet" crossorigin href="./chunk-mjjz9hhs.css"><script type="module" crossorigin src="./chunk-ncqanzxd.js"></script></head>
+<link rel="stylesheet" crossorigin href="./chunk-zzr888er.css"><script type="module" crossorigin src="./chunk-7d6cwmks.js"></script></head>
 <body>
   <canvas id="game" aria-label="Sporecerer"></canvas>
   <div id="hud" hidden></div>
   <div id="ui"></div>
-  <p id="boot">Waking him up... The first time that is 100 MB.</p>
+  <div id="boot"><p>Waking him up...</p><progress max="1" value="0" aria-label="Loading"></progress><small>&nbsp;</small></div>
+  <script>
+    { // how much of it has arrived, see BYTES in serve.ts. Pictures are fetched by crew.ts, which tells got()
+      const all = +103743257, boot = document.getElementById('boot'), bar = boot.querySelector('progress'), note = boot.querySelector('small'), ask = window.fetch; let n = 0;
+      window.got = k => { n += k; bar.value = n / all; note.textContent = n < all * .995 ? `${n / 1e6 | 0} of ${Math.round(all / 1e6)} MB` : 'Growing the forest...'; };
+      window.fetch = async (u, o) => { const r = await ask(u, o); return r.ok && r.body && String(u).startsWith('assets/') ? new Response(r.body.pipeThrough(new TransformStream({ transform(c, to) { got(c.length); to.enqueue(c); } })), r) : r; };
+      for (const t of ['error', 'unhandledrejection']) addEventListener(t, () => { if (boot.isConnected) note.textContent = 'Something did not arrive. Reload the page to try again.'; });
+    }
+  </script>
   <noscript>Sporecerer needs JavaScript and WebGL 2.</noscript>
   
 </body>
